@@ -20,7 +20,7 @@ impl TodoList {
         }
     }
 
-    fn add(&mut self, title: String) -> usize {
+    pub fn add(&mut self, title: String) -> usize {
         let id = self.next_id;
         self.next_id += 1;
 
@@ -33,7 +33,7 @@ impl TodoList {
         id
     }
 
-    fn remove_by_id(&mut self, task_id: usize) -> bool {
+    pub fn remove_by_id(&mut self, task_id: usize) -> bool {
         if let Some(index) = self.tasks.iter().position(|t| t.id == task_id) {
             self.tasks.remove(index);
             true
@@ -42,13 +42,17 @@ impl TodoList {
         }
     }
 
-    fn toogle_completed(&mut self, task_id: usize) -> bool {
-        if let Some(index) = self.tasks.iter().position(|t| t.id == task_id) {
-            self.tasks[index].completed.toggle();
+    pub fn toogle_completed(&mut self, task_id: usize) -> bool {
+        if let Some(task) = self.tasks.iter_mut().find(|t| t.id == task_id) {
+            task.completed.toggle();
             true
-        } else {
+        } else{
             false
         }
+    }
+
+    pub fn tasks(&self) -> &[Task] {
+        &self.tasks
     }
 
     pub fn available_options(&mut self) {
