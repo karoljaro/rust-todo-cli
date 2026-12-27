@@ -1,42 +1,54 @@
 use std::io;
 
-type Title = String;
-
+#[derive(PartialEq)]
 struct Task {
     id: usize,
-    title: Title,
+    title: String,
     completed: bool
 }
 
 pub struct TodoList {
-    task: Vec<Task>
+    tasks: Vec<Task>,
+    next_id: usize
 }
 
 impl TodoList {
     pub fn new() -> Self {
-        Self { task: Vec::new() }
-    }
-
-    fn add(&mut self, title: Title) {
-        let todo_list_length = self.task.len();
-
-        self.task.push(Task {
-            id: todo_list_length + 1,
-            title,
-            completed: false,
-        });
-    }
-
-    fn removeById(&mut self, task_id: usize) {
-        if let Some(task_id) = self.task.iter().position(|value| value.id == task_id ) {
-            self.task.swap_remove(task_id);
+        Self { 
+            tasks: Vec::new(),
+            next_id: 1
         }
     }
 
-    fn toogleCompleted(&mut self, task_id: usize) {
-        if let Some(task_id) = self.task.iter().position(|value| value.id == task_id ) {
-            self.task[task_id].completed.toggle();
-        } 
+    fn add(&mut self, title: String) -> usize {
+        let id = self.next_id;
+        self.next_id += 1;
+
+        self.tasks.push(Task {
+            id,
+            title,
+            completed: false,
+        });
+
+        id
+    }
+
+    fn remove_by_id(&mut self, task_id: usize) -> bool {
+        if let Some(index) = self.tasks.iter().position(|t| t.id == task_id) {
+            self.tasks.remove(index);
+            true
+        } else {
+            false
+        }
+    }
+
+    fn toogle_completed(&mut self, task_id: usize) -> bool {
+        if let Some(index) = self.tasks.iter().position(|t| t.id == task_id) {
+            self.tasks[index].completed.toggle();
+            true
+        } else {
+            false
+        }
     }
 
     pub fn available_options(&mut self) {
@@ -62,7 +74,7 @@ impl TodoList {
                 self.add(task_title.trim().to_string());
             }
             "2" => {
-                for single_task in &self.task {
+                for single_task in &self.tasks {
                     let Task { id, title, completed } = single_task;
                     println!("{}. {} is {}", id, title, completed);
                 }
@@ -77,7 +89,7 @@ impl TodoList {
 
                 match task_id.trim().parse::<usize>() {
                     Ok(parsed_id) => {
-                        self.removeById(parsed_id);
+                        self.remove_by_id(parsed_id);
                     },
                     Err(_) => println!("Id should be a positive number.")
                 }
@@ -92,7 +104,7 @@ impl TodoList {
 
                 match task_id.trim().parse::<usize>() {
                     Ok(parsed_id) => {
-                        self.toogleCompleted(parsed_id);
+                        self.toogle_completed(parsed_id);
                     },
                     Err(_) => println!("Id should be a positive number.")
                 }
