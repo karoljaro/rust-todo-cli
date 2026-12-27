@@ -2,19 +2,19 @@
 pub struct Task {
     pub id: usize,
     pub title: String,
-    pub completed: bool
+    pub completed: bool,
 }
 
 pub struct TodoList {
     tasks: Vec<Task>,
-    next_id: usize
+    next_id: usize,
 }
 
 impl TodoList {
     pub fn new() -> Self {
-        Self { 
+        Self {
             tasks: Vec::new(),
-            next_id: 1
+            next_id: 1,
         }
     }
 
@@ -40,11 +40,11 @@ impl TodoList {
         }
     }
 
-    pub fn toogle_completed(&mut self, task_id: usize) -> bool {
+    pub fn toggle_completed(&mut self, task_id: usize) -> bool {
         if let Some(task) = self.tasks.iter_mut().find(|t| t.id == task_id) {
             task.completed.toggle();
             true
-        } else{
+        } else {
             false
         }
     }
@@ -53,4 +53,3 @@ impl TodoList {
         &self.tasks
     }
 }
-
