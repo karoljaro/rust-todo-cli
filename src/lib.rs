@@ -1,10 +1,15 @@
-#[derive(Debug, PartialEq)]
+use serde::{Deserialize, Serialize};
+
+pub mod storage;
+
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct Task {
     pub id: usize,
     pub title: String,
     pub completed: bool,
 }
 
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct TodoList {
     tasks: Vec<Task>,
     next_id: usize,

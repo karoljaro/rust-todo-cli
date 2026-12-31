@@ -1,5 +1,12 @@
-use rust_todo_cli::{Task, TodoList};
-use std::io::{self, BufRead, Write};
+use rust_todo_cli::{
+    Task,
+    storage::{self},
+};
+use std::{
+    fmt::Display,
+    io::{self, BufRead, Write},
+    path::PathBuf,
+};
 
 fn read_input(prompt: &str) -> String {
     println!("{prompt}");
@@ -47,24 +54,46 @@ fn press_to_continue() {
         .unwrap();
 }
 
+fn save_and_log<F, T, E, S>(action: F, success_msg: S)
+where
+    F: FnOnce() -> Result<T, E>,
+    E: Display,
+    S: AsRef<str>,
+{
+    match action() {
+        Ok(_) => println!("{}", success_msg.as_ref()),
+        Err(err) => eprintln!("Something goes wrong with save. Err: {err}"),
+    }
+}
+
 fn main() {
-    let mut todo_list = TodoList::new();
+    let todo_storage = storage::TodoStorage::new(PathBuf::from("/tmp/todolist.json"));
+
+    let mut todo_list = todo_storage.load().unwrap_or_else(|err| {
+        eprintln!("Failed to load todo list: {err}");
+        std::process::exit(1);
+    });
 
     loop {
         clear_terminal();
         let option = select_option();
 
         match option.trim() {
+            // Add task
             "1" => {
                 let task_title = read_input("Add new task: ");
                 if task_title.is_empty() {
                     println!("Task title cannot be empty.");
                 } else {
                     let id = todo_list.add(task_title);
-                    println!("The task has been added (id: {id}).");
+                    save_and_log(
+                        || todo_storage.save(&todo_list),
+                        format!("The task has been added (id: {id})."),
+                    );
                 }
                 press_to_continue();
             }
+            // List tasks
             "2" => {
                 let tasks = todo_list.tasks();
 
@@ -82,20 +111,28 @@ fn main() {
                 }
                 press_to_continue();
             }
+            // Remove task by id
             "3" => {
                 if let Some(task_id) = read_id("Type id of task to remove") {
                     if todo_list.remove_by_id(task_id) {
-                        println!("Task {task_id} has been removed.");
+                        save_and_log(
+                            || todo_storage.save(&todo_list),
+                            format!("Task {task_id} has been removed."),
+                        );
                     } else {
                         println!("Task with ID {task_id} not found.");
                     }
                 }
                 press_to_continue();
             }
+            // Change complete state
             "4" => {
                 if let Some(task_id) = read_id("Type id of task to toogle completition: ") {
                     if todo_list.toggle_completed(task_id) {
-                        println!("Task {task_id} status has been updated.");
+                        save_and_log(
+                            || todo_storage.save(&todo_list),
+                            format!("Task {task_id} status has been updated."),
+                        );
                     } else {
                         println!("Task with ID {task_id} not found.");
                     }
